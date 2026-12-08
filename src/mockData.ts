@@ -1,0 +1,897 @@
+import { 
+  Task, 
+  Subject, 
+  FinanceGoal, 
+  IncomeIdea, 
+  ChatMessage, 
+  RecurringCommitment, 
+  MonthlyExpense,
+  DailyNote,
+  WishlistItem,
+  CalendarEvent
+} from './types';
+
+const today = new Date().toISOString().split('T')[0];
+
+export const DEFAULT_MONTHLY_INCOME = 1600; // Renda fixa mensal informada pelo usuário
+
+export const INITIAL_TASKS: Task[] = [
+  {
+    id: 't-devocional',
+    title: '40 minutos de devocional e oração',
+    category: 'rotina',
+    priority: 'alta',
+    completed: true,
+    date: today,
+    time: '06:20',
+    estimatedMinutes: 40,
+    notes: 'Prioridade espiritual do dia: oração sincera, leitura bíblica e gratidão para começar o dia blindado e sereno.',
+    completedAt: `${today}T07:00:00.000Z`,
+  },
+  {
+    id: 't-commute-ida',
+    title: 'Ida da faculdade (Ônibus ~18:15): Leitura de livro ou documentação',
+    category: 'estudos',
+    priority: 'media',
+    completed: false,
+    date: today,
+    time: '18:15',
+    estimatedMinutes: 30,
+    commuteType: 'ida_faculdade',
+    notes: 'Aproveitar o trajeto do ônibus para ler algumas páginas de livro técnico (ex: Entendendo Algoritmos) ou documentação sem forçar a vista.',
+  },
+  {
+    id: 't-faculdade-rev',
+    title: 'Faculdade: Revisão pontual da matéria do dia (20 min)',
+    category: 'estudos',
+    priority: 'alta',
+    completed: false,
+    date: today,
+    time: '19:00',
+    estimatedMinutes: 20,
+    notes: 'Active recall dos conceitos centrais vistos na aula da faculdade (Redes, Sistemas Distribuídos, Lógica ou Arquitetura).',
+  },
+  {
+    id: 't-commute-volta',
+    title: 'Volta da faculdade (~21:30): Conteúdo em inglês para repertório',
+    category: 'estudos',
+    priority: 'media',
+    completed: false,
+    date: today,
+    time: '21:30',
+    estimatedMinutes: 30,
+    commuteType: 'volta_faculdade',
+    notes: 'No ônibus ou ao chegar em casa: ouvir podcast tech em inglês ou assistir 1 vídeo de 15 min de dados para destravar listening e repertório.',
+  },
+  {
+    id: 't-python-bloco',
+    title: 'Especialização: Micro-bloco de 30 min (Python / Algoritmos)',
+    category: 'estudos',
+    priority: 'alta',
+    completed: false,
+    date: today,
+    time: '08:30',
+    estimatedMinutes: 30,
+    notes: 'Bloco rápido e direto: 1 exercício de lógica ou 1 script prático em Python sem cansaço mental.',
+  },
+  {
+    id: 't-financas-check',
+    title: 'Auditar gastos fixos e planejar sobra da renda fixa (R$ 1.600)',
+    category: 'financas',
+    priority: 'media',
+    completed: false,
+    date: today,
+    time: '17:30',
+    estimatedMinutes: 15,
+    notes: 'Verificar se alguma conta fixa foi paga hoje e conferir a lista de desejos (carrinho de compras).',
+  },
+];
+
+export const INITIAL_SUBJECTS: Subject[] = [
+  // --- 4 Disciplinas Curriculares da Faculdade (Segunda a Quinta) ---
+  {
+    id: 's-fac-redes',
+    name: 'Redes de Computadores',
+    track: 'faculdade',
+    classDay: 'Segunda-feira',
+    classTime: '19:00 - 21:30',
+    status: 'em_dia',
+    progress: 35,
+    hoursLogged: 12,
+    examDate: '2026-11-23',
+    curriculumValue: 'Base essencial em infraestrutura, protocolos web, segurança e comunicação de servidores na nuvem.',
+    studyMethod: 'Revisão ativa pós-aula (15 min) com mapa mental dos protocolos e resolução de questões de concursos/provas.',
+    recommendedWeeklyMinutes: 90,
+    notes: 'Aula toda Segunda-feira (19:00 às 21:30). Foco em camadas, protocolos e arquitetura TCP/IP.',
+    pendingTopics: [
+      { id: 'top-redes-1', text: 'Modelo OSI vs Modelo TCP/IP e Encapsulamento', done: true },
+      { id: 'top-redes-2', text: 'Camada de Aplicação: HTTP/HTTPS, DNS e DHCP', done: true },
+      { id: 'top-redes-3', text: 'Camada de Transporte: TCP (Handshake, Flags) vs UDP', done: false },
+      { id: 'top-redes-4', text: 'Camada de Rede: Endereçamento IPv4/IPv6, CIDR e Sub-redes', done: false },
+      { id: 'top-redes-5', text: 'Roteamento Estático/Dinâmico, NAT e Comutação em Switches', done: false },
+      { id: 'top-redes-6', text: 'Segurança de Rede: Firewalls, VPNs e Criptografia TLS/SSL', done: false },
+    ],
+  },
+  {
+    id: 's-fac-distribuidos',
+    name: 'Sistemas Distribuídos',
+    track: 'faculdade',
+    classDay: 'Terça-feira',
+    classTime: '19:00 - 20:40',
+    status: 'em_dia',
+    progress: 40,
+    hoursLogged: 10.5,
+    examDate: '2026-11-24',
+    curriculumValue: 'Altíssimo valor para engenharia de software e backend moderno: microsserviços, RPC, consistência e tolerância a falhas.',
+    studyMethod: 'Aproveitar a saída antecipada das terças (20:40) para revisar no trajeto ou no dia seguinte com esquemas visuais.',
+    recommendedWeeklyMinutes: 90,
+    notes: 'Aula toda Terça-feira (19:00 às 20:40 - saída antecipada!). Concorrência, RPC e consistência.',
+    pendingTopics: [
+      { id: 'top-dist-1', text: 'Introdução, Arquiteturas Cliente-Servidor e Peer-to-Peer', done: true },
+      { id: 'top-dist-2', text: 'Comunicação entre Processos: Sockets, RPC e gRPC', done: true },
+      { id: 'top-dist-3', text: 'Sincronização: Relógios Físicos e Lógicos de Lamport', done: false },
+      { id: 'top-dist-4', text: 'Exclusão Mútua Distribuída e Algoritmos de Eleição', done: false },
+      { id: 'top-dist-5', text: 'Consistência de Dados, Replicação e Teorema CAP', done: false },
+      { id: 'top-dist-6', text: 'Tolerância a Falhas e Algoritmos de Consenso (Paxos/Raft)', done: false },
+    ],
+  },
+  {
+    id: 's-fac-logica',
+    name: 'Lógica e Matemática Computacional',
+    track: 'faculdade',
+    classDay: 'Quarta-feira',
+    classTime: '19:00 - 21:30',
+    status: 'atrasada',
+    progress: 30,
+    hoursLogged: 15,
+    examDate: '2026-11-25',
+    curriculumValue: 'Desenvolve raciocínio dedutivo, rigor analítico e facilidade imediata para resolver problemas complexos de programação.',
+    studyMethod: 'Estudo 100% focado em exercícios: resolver 2 a 3 problemas práticos por bloco em vez de reler teoria.',
+    recommendedWeeklyMinutes: 120,
+    notes: 'Aula toda Quarta-feira (19:00 às 21:30). Requer resolução ativa de exercícios práticos.',
+    pendingTopics: [
+      { id: 'top-log-1', text: 'Lógica Proposicional: Conectivos, Tabelas Verdade e Tautologias', done: true },
+      { id: 'top-log-2', text: 'Equivalências Lógicas e Formas Normais (FNC/FND)', done: true },
+      { id: 'top-log-3', text: 'Lógica de Predicados e Quantificadores (Existencial/Universal)', done: false },
+      { id: 'top-log-4', text: 'Métodos de Demonstração: Indução Matemática e Redução ao Absurdo', done: false },
+      { id: 'top-log-5', text: 'Teoria dos Conjuntos, Relações de Ordem e Funções', done: false },
+      { id: 'top-log-6', text: 'Introdução à Teoria dos Grafos e Álgebra Booleana Aplicada', done: false },
+    ],
+  },
+  {
+    id: 's-fac-arquitetura',
+    name: 'Arquitetura e Organização de Computadores',
+    track: 'faculdade',
+    classDay: 'Quinta-feira',
+    classTime: '19:00 - 21:30',
+    status: 'em_dia',
+    progress: 45,
+    hoursLogged: 14,
+    examDate: '2026-11-26',
+    curriculumValue: 'Entendimento profundo de como a CPU executa instruções, memória cache e desempenho de baixo nível.',
+    studyMethod: 'Flashcards de conceitos-chave (Von Neumann, pipeline, cache L1/L2/L3) durante o deslocamento ou pausas curtas.',
+    recommendedWeeklyMinutes: 90,
+    notes: 'Aula toda Quinta-feira (19:00 às 21:30). Organização de hardware, CPU, memórias e instruções.',
+    pendingTopics: [
+      { id: 'top-arq-1', text: 'Representação Numérica: Binário, Hexadecimal e Complemento de 2', done: true },
+      { id: 'top-arq-2', text: 'Portas Lógicas, Circuitos Combinacionais e Circuitos Sequenciais', done: true },
+      { id: 'top-arq-3', text: 'Estrutura da CPU: Unidade de Controle, ULA e Banco de Registradores', done: false },
+      { id: 'top-arq-4', text: 'Ciclo de Busca e Execução de Instruções (Von Neumann)', done: false },
+      { id: 'top-arq-5', text: 'Hierarquia de Memória: Cache L1/L2/L3, Memória Principal e Mapeamento', done: false },
+      { id: 'top-arq-6', text: 'Conjunto de Instruções (ISA), Filosofias RISC vs CISC e Pipeline', done: false },
+    ],
+  },
+
+  // --- 5 Pilares Fundamentais de Especialização & Currículo (Listados pelo Usuário) ---
+  {
+    id: 's-esp-python',
+    name: 'Python (Fundamentos, Manipulação & Análise)',
+    track: 'especializacao',
+    specializationArea: 'python',
+    status: 'em_dia',
+    progress: 60,
+    hoursLogged: 28,
+    curriculumValue: 'Linguagem #1 do mercado para Ciência de Dados, IA e automações. Item obrigatório em 95% das vagas de tecnologia e dados.',
+    studyMethod: 'Micro-blocos de 25-30 min: codificar scripts rápidos e manipular 1 dataset real com Pandas. Sem teoria solta sem código.',
+    recommendedWeeklyMinutes: 120,
+    notes: 'Pilar central. Foco em lógica aplicada em Python, Pandas, limpeza e análise de dados.',
+    pendingTopics: [
+      { id: 'top-py-1', text: 'Estruturas de Dados em Python (Listas, Tuplas, Dicts, Comprehensions)', done: true },
+      { id: 'top-py-2', text: 'NumPy: Manipulação Vetorizada e Arrays N-Dimensionais', done: true },
+      { id: 'top-py-3', text: 'Pandas: Limpeza, Agrupamento (groupby), Merge e Filtragem', done: true },
+      { id: 'top-py-4', text: 'Visualização de Dados com Matplotlib & Seaborn', done: false },
+      { id: 'top-py-5', text: 'Scripts de Automação e Extração de Dados (APIs & Web Scraping)', done: false },
+      { id: 'top-py-6', text: 'Mini-Projeto de Portfólio no GitHub: Análise de Dados Completa', done: false },
+    ],
+  },
+  {
+    id: 's-esp-logica-algoritmo',
+    name: 'Lógica & Algoritmos (Estruturas de Dados e Resolução)',
+    track: 'especializacao',
+    specializationArea: 'logica_algoritmo',
+    status: 'em_dia',
+    progress: 45,
+    hoursLogged: 18,
+    curriculumValue: 'Diferencial decisivo em entrevistas técnicas (LeetCode/HackerRank). Constrói mente ágil para escrever código limpo e performático.',
+    studyMethod: 'Resolver 1 desafio de lógica a cada 2 dias (fácil/médio). Ler capítulos pontuais do livro "Entendendo Algoritmos" no ônibus.',
+    recommendedWeeklyMinutes: 90,
+    notes: 'Treina o cérebro para resolver problemas complexos com eficiência e sem frustração.',
+    pendingTopics: [
+      { id: 'top-alg-1', text: 'Complexidade de Tempo e Espaço: Notação Big-O na prática', done: true },
+      { id: 'top-alg-2', text: 'Busca Binária e Algoritmos de Ordenação (Quicksort, Mergesort)', done: true },
+      { id: 'top-alg-3', text: 'Estruturas Fundamentais: Pilhas, Filas e Tabelas Hash (Dicionários)', done: false },
+      { id: 'top-alg-4', text: 'Árvores Binárias de Busca e Grafos (BFS e DFS intuitivos)', done: false },
+      { id: 'top-alg-5', text: 'Algoritmos Gulosos e Introdução à Programação Dinâmica', done: false },
+    ],
+  },
+  {
+    id: 's-esp-ia',
+    name: 'Inteligência Artificial (Machine Learning Essencial & LLMs)',
+    track: 'especializacao',
+    specializationArea: 'ia',
+    status: 'em_dia',
+    progress: 40,
+    hoursLogged: 16,
+    curriculumValue: 'Área com maior valorização salarial do mercado. Habilidade de conectar modelos de IA a aplicações reais.',
+    studyMethod: 'Foco na intuição matemática sem fórmulas intimidadoras + uso de Scikit-Learn e APIs de IA modernas.',
+    recommendedWeeklyMinutes: 90,
+    notes: 'Conceitos essenciais de ML supervisionado, regressão, classificação e aplicação de modelos de linguagem.',
+    pendingTopics: [
+      { id: 'top-ia-1', text: 'Fundamentos de Machine Learning: Supervisionado vs Não Supervisionado', done: true },
+      { id: 'top-ia-2', text: 'Regressão Linear e Logística com Scikit-Learn', done: true },
+      { id: 'top-ia-3', text: 'Árvores de Decisão, Random Forest e Ensembles', done: false },
+      { id: 'top-ia-4', text: 'Métricas de Avaliação de Modelos (Acurácia, Precisão, F1-Score)', done: false },
+      { id: 'top-ia-5', text: 'Embeddings, RAG (Retrieval-Augmented Generation) e APIs de IA', done: false },
+    ],
+  },
+  {
+    id: 's-esp-automacoes-prompts',
+    name: 'Automações & Prompts (n8n, Make, Pipelines com IA)',
+    track: 'especializacao',
+    specializationArea: 'automacoes_prompts',
+    status: 'em_dia',
+    progress: 50,
+    hoursLogged: 14,
+    curriculumValue: 'Habilidade imediata para monetização rápida (renda extra) e produtividade multiplicada no trabalho/estágio.',
+    studyMethod: 'Construir fluxos práticos: 1 fluxo no n8n/Make que resolve uma dor real (notificação, automação de WhatsApp ou triagem).',
+    recommendedWeeklyMinutes: 75,
+    notes: 'Ferramenta chave para gerar renda extra prestando serviços para empresas e comércios locais.',
+    pendingTopics: [
+      { id: 'top-aut-1', text: 'Fundamentos de Webhooks, JSON e Integrações via API REST', done: true },
+      { id: 'top-aut-2', text: 'Engenharia de Prompts Avançada: Few-Shot, Chain-of-Thought e Delimitadores', done: true },
+      { id: 'top-aut-3', text: 'Construção de fluxos automatizados com n8n ou Make', done: false },
+      { id: 'top-aut-4', text: 'Automação de Atendimento & Agendamentos com WhatsApp e IA', done: false },
+      { id: 'top-aut-5', text: 'Criação de Agentes Autônomos simples para tarefas repetitivas', done: false },
+    ],
+  },
+  {
+    id: 's-esp-ingles',
+    name: 'Inglês Técnico & Repertório (Listening no Trajeto & Documentação)',
+    track: 'especializacao',
+    specializationArea: 'ingles',
+    status: 'em_dia',
+    progress: 55,
+    hoursLogged: 16,
+    curriculumValue: 'Multiplica o teto salarial por 3x a 5x no médio prazo ao abrir portas para empresas internacionais e trabalho remoto.',
+    studyMethod: 'Estudo de baixo atrito: 20 a 30 min de listening no ônibus voltando da faculdade (podcasts de tech em inglês) + leitura de documentação original.',
+    recommendedWeeklyMinutes: 100,
+    notes: 'Zero sobrecarga mental: utilizar os momentos de deslocamento e relaxamento noturno.',
+    pendingTopics: [
+      { id: 'top-ing-1', text: 'Vocabulário Chave de TI e Dados: features, pipeline, baseline, deploy, queries', done: true },
+      { id: 'top-ing-2', text: 'Leitura de documentações técnicas oficiais 100% em inglês (Pandas, Scikit-Learn)', done: true },
+      { id: 'top-ing-3', text: 'Hábito de trajeto: ouvir podcasts técnicos em inglês (Data Skeptic, Lex Fridman clips)', done: false },
+      { id: 'top-ing-4', text: 'Elaboração de README de projetos no GitHub e LinkedIn profile em inglês', done: false },
+    ],
+  },
+];
+
+export const INITIAL_EXPENSES: MonthlyExpense[] = [
+  {
+    id: 'exp-1',
+    title: 'Transporte (Passagens Ônibus Faculdade & Estágio)',
+    amount: 220,
+    category: 'transporte',
+    dueDate: '10',
+    isPaid: true,
+    notes: 'Ônibus de ida (~18:15) e retorno (~21:30/22:15) nos dias úteis.',
+  },
+  {
+    id: 'exp-2',
+    title: 'Mensalidade da Academia',
+    amount: 110,
+    category: 'academia',
+    dueDate: '05',
+    isPaid: true,
+    notes: 'Treinos de Segunda, Terça (07:10) e Sábado (09:20).',
+  },
+  {
+    id: 'exp-3',
+    title: 'Alimentação & Refeições (Estágio e Faculdade)',
+    amount: 380,
+    category: 'alimentacao',
+    dueDate: '20',
+    isPaid: false,
+    notes: 'Alimentação no período de estágio e noite da faculdade.',
+  },
+  {
+    id: 'exp-4',
+    title: 'Internet, Celular & Ferramentas de Estudo',
+    amount: 130,
+    category: 'educacao',
+    dueDate: '15',
+    isPaid: false,
+    notes: 'Conexão para estudos e ferramentas essenciais.',
+  },
+  {
+    id: 'exp-5',
+    title: 'Gastos Pessoais & Margem de Segurança',
+    amount: 160,
+    category: 'lazer',
+    dueDate: '25',
+    isPaid: false,
+    notes: 'Margem para imprevistos e momentos com amigos.',
+  },
+];
+
+export const INITIAL_WISHLIST_ITEMS: WishlistItem[] = [
+  {
+    id: 'wish-1',
+    title: 'Livro: Entendendo Algoritmos (Aditya Bhargava)',
+    estimatedPrice: 65,
+    category: 'livro_estudo',
+    priority: 'alta',
+    linkOrReason: 'Ideal para ler no trajeto do ônibus e dominar estruturas de dados de forma visual e intuitiva.',
+    createdAt: today,
+    isPurchased: false,
+  },
+  {
+    id: 'wish-2',
+    title: 'Fone de Ouvido com Cancelamento de Ruído (ANC)',
+    estimatedPrice: 280,
+    category: 'tecnologia',
+    priority: 'alta',
+    linkOrReason: 'Essencial para focar nos podcasts de inglês e estudos durante o deslocamento barulhento do ônibus.',
+    createdAt: today,
+    isPurchased: false,
+  },
+  {
+    id: 'wish-3',
+    title: 'Teclado Mecânico Ergonômico para Programação',
+    estimatedPrice: 190,
+    category: 'produtividade',
+    priority: 'media',
+    linkOrReason: 'Melhora a ergonomia e conforto durante longas sessões de código e estudos no computador.',
+    createdAt: today,
+    isPurchased: false,
+  },
+  {
+    id: 'wish-4',
+    title: 'Curso / Certificação Prática em Engenharia de Dados',
+    estimatedPrice: 150,
+    category: 'livro_estudo',
+    priority: 'media',
+    linkOrReason: 'Certificado de peso para enriquecer o LinkedIn e comprovar domínio prático de dados.',
+    createdAt: today,
+    isPurchased: false,
+  },
+  {
+    id: 'wish-5',
+    title: 'Mochila Impermeável Resistente para Notebook',
+    estimatedPrice: 140,
+    category: 'pessoal',
+    priority: 'baixa',
+    linkOrReason: 'Proteger o computador e cadernos nos trajetos de chuva entre estágio, faculdade e casa.',
+    createdAt: today,
+    isPurchased: false,
+  },
+];
+
+export const INITIAL_FINANCE_GOALS: FinanceGoal[] = [
+  {
+    id: 'fg-extra',
+    title: 'Meta de Renda Extra: +R$ 250 a R$ 500 / mês',
+    currentAmount: 0,
+    targetAmount: 500,
+    type: 'renda_extra',
+    monthlyContribution: 250,
+    deadline: 'Próximos 30 dias',
+  },
+  {
+    id: 'fg-reserva',
+    title: 'Reserva de Emergência Estruturada',
+    currentAmount: 1600,
+    targetAmount: 5000,
+    type: 'reserva',
+    monthlyContribution: 200,
+    deadline: '2027-06-30',
+  },
+  {
+    id: 'fg-invest',
+    title: 'Primeiros Aportes em Renda Fixa / CDI',
+    currentAmount: 850,
+    targetAmount: 3000,
+    type: 'investimento',
+    monthlyContribution: 150,
+    deadline: '2027-12-31',
+  },
+];
+
+export const INITIAL_INCOME_IDEAS: IncomeIdea[] = [
+  {
+    id: 'inc-ia-sites',
+    title: 'Venda de Sites & Landing Pages Rápidas com IA para Negócios Locais',
+    status: 'ideia',
+    potentialMonthlyGain: 500,
+    currentMonthlyGain: 0, // Renda extra atualmente zerada conforme pedido do Leivas
+    category: 'digital',
+    estimatedHoursWeek: 2.5,
+    actionSteps: [
+      'Identificar 5 pequenas empresas (clínicas, estética, barbearias, advogados) sem site profissional',
+      'Gerar uma prévia funcional com ferramentas modernas de IA em menos de 1 hora',
+      'Apresentar a proposta cobrando R$ 450 a R$ 800 por site pronto com botão direto para WhatsApp',
+      'Fechar apenas 1 cliente por mês para garantir +R$ 450 a R$ 800 de renda extra imediata',
+    ],
+    notes: 'Perfeito para suas janelas de sexta à tarde ou sábado: alto valor percebido e entrega rápida com IA.',
+  },
+  {
+    id: 'inc-ia-whats',
+    title: 'Automações de Atendimento & Agendamento com IA no WhatsApp (n8n / Typebot)',
+    status: 'ideia',
+    potentialMonthlyGain: 400,
+    currentMonthlyGain: 0, // Zerada inicialmente
+    category: 'automacao_ia',
+    estimatedHoursWeek: 2.5,
+    actionSteps: [
+      'Configurar um fluxo modelo no n8n/Typebot que responde dúvidas frequentes, horários e links de agendamento',
+      'Mostrar a automação funcionando para donos de salões, consultórios ou assistências técnicas',
+      'Cobrar taxa de implementação de R$ 350 a R$ 500 + mensalidade opcional de suporte',
+    ],
+    notes: 'Conecta 100% com o seu pilar de estudos "Automações & Prompts", transformando estudo em dinheiro no bolso.',
+  },
+  {
+    id: 'inc-saas-micro',
+    title: 'Micro-SaaS ou Ferramenta Especializada com IA (Assinatura Recorrente)',
+    status: 'ideia',
+    potentialMonthlyGain: 350,
+    currentMonthlyGain: 0, // Zerada inicialmente
+    category: 'produto',
+    estimatedHoursWeek: 2,
+    actionSteps: [
+      'Escolher 1 micro-dor real (ex: gerador de contratos simples para freelancers, analisador de cardápios, ou calculadora de orçamentos)',
+      'Subir uma aplicação simples conectada a uma API de IA',
+      'Cobrar mensalidade acessível de R$ 29 a R$ 49/mês para 10 a 15 usuários ativos',
+    ],
+    notes: 'Gera receita previsível e recorrente sem precisar de dedicação diária pesada.',
+  },
+  {
+    id: 'inc-infoproduto-templates',
+    title: 'Venda de Infoprodutos & Templates Úteis (Notion, Planilhas & Prompts)',
+    status: 'ideia',
+    potentialMonthlyGain: 300,
+    currentMonthlyGain: 0, // Zerada inicialmente
+    category: 'produto',
+    estimatedHoursWeek: 1.5,
+    actionSteps: [
+      'Empacotar um template funcional (ex: Sistema de Gestão Financeira para Autônomos ou Guia Prático de Prompts para Negócios)',
+      'Cadastrar na Kiwify ou Hotmart com página de vendas simples',
+      'Divulgar de forma orgânica em grupos e redes profissionais cobrando R$ 27 a R$ 47 por venda',
+    ],
+    notes: 'Você cria uma única vez e o produto vende no piloto automático.',
+  },
+  {
+    id: 'inc-data-scraping',
+    title: 'Freelance de Coleta de Dados / Web Scraping com Python',
+    status: 'ideia',
+    potentialMonthlyGain: 350,
+    currentMonthlyGain: 0, // Zerada inicialmente
+    category: 'ciencia_dados',
+    estimatedHoursWeek: 2,
+    actionSteps: [
+      'Oferecer extração automatizada de listas de preços, produtos ou leads no Workana/99Freelas',
+      'Construir o script em Python (BeautifulSoup / Playwright) em 1 ou 2 noites',
+      'Entregar os dados limpos em Excel/CSV e cobrar R$ 200 a R$ 400 por extração',
+    ],
+    notes: 'Fortalece seu portfólio de Python e Ciência de Dados enquanto gera renda extra imediata.',
+  },
+];
+
+export const INITIAL_DAILY_NOTES: DailyNote[] = [
+  {
+    id: 'note-today',
+    date: today,
+    title: 'Considerações do Dia & Foco Estratégico',
+    content: 'Foco em manter a constância e disciplina no devocional de 40 minutos logo cedo. Rotina ajustada para aproveitar os trajetos de ônibus para estudos leves (leitura na ida e inglês na volta).',
+    devotionalNotes: '40 min de oração e devocional pela manhã. Momento de silêncio, gratidão e busca por sabedoria na gestão do tempo, finanças e estudos. Dia iniciado em paz.',
+    whatWorked: 'Devocional cumprido pontualmente. Energia boa para o estágio.',
+    whatToImprove: 'Aproveitar a janela de deslocamento para repertório de inglês em vez de distrações passivas no feed.',
+    dayRating: 5,
+    tags: ['Devocional', 'Foco', 'Constância'],
+    updatedAt: new Date().toISOString(),
+  },
+];
+
+export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
+  {
+    id: 'msg-init',
+    role: 'assistant',
+    content: `Olá Leivas! Sou o **Tanjiro, assistente de IA do Leivas**. Confirmo que compreendi perfeitamente as suas diretrizes permanentes. Estou pronto para atuar como seu mentor e parceiro diário de rotina, estudos acadêmicos e autônomos, devocional, finanças e estratégias de alavancagem de renda.
+
+### Nossas Diretrizes Fixas:
+* **Estrutura:** Respostas sempre divididas em tópicos e subtópicos claros, estruturados e objetivos.
+* **Linguagem:** Direta, fácil, didática e de acompanhamento imediato.
+* **Profundidade:** Detalhamento técnico sem enrolação, mas com embasamento real e aplicabilidade.
+* **Foco:** Seu desenvolvimento pessoal, hábitos diários (devocional de 40 min, academia, sono), faculdade (Redes, Sistemas Distribuídos, Lógica, Arquitetura), seus 5 Pilares de Especialização (Python, Lógica/Algoritmo, IA, Automações/Prompts e Inglês), finanças (salário R$ 1.600, controle de gastos fixos, carrinho de compras) e sugestões viáveis de renda extra (+R$ 250 a 500/mês).
+
+### Bloco de Notas Integrado:
+Tenho acesso direto ao seu **Bloco de Notas Diário**! Você pode registrar suas considerações de cada dia, reflexões do devocional e ajustes. Sempre que quiser, me peça uma análise do seu dia para refinarmos seus passos.
+
+---
+**Qual o tema de hoje, Leivas?**
+Deseja planejar a rotina de hoje, destravar tópicos da faculdade, avançar nos pilares de Python/IA/Automações ou analisar uma fonte viável de renda extra?`,
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    suggestedActions: [
+      {
+        title: 'Registrar considerações de hoje no Bloco de Notas',
+        category: 'rotina',
+        priority: 'alta',
+        estimatedMinutes: 10,
+      },
+      {
+        title: 'Micro-bloco de 30 min de Python / Algoritmo',
+        category: 'estudos',
+        priority: 'alta',
+        estimatedMinutes: 30,
+      },
+      {
+        title: 'Analisar ideia de Venda de Sites com IA para Renda Extra',
+        category: 'financas',
+        priority: 'media',
+        estimatedMinutes: 20,
+      },
+    ],
+  },
+];
+
+export const INITIAL_COMMITMENTS: RecurringCommitment[] = [
+  // --- ACADEMIA INDIVIDUAL (Segunda, Terça 07:10-08:10 / Sábado 09:20-10:30) ---
+  {
+    id: 'comm-academia-seg',
+    title: 'Academia & Treino (Segunda)',
+    category: 'academia',
+    daysOfWeek: [1], // Segunda-feira
+    startTime: '07:10',
+    endTime: '08:10',
+    location: 'Academia',
+    notes: 'Treino matinal (07:10 às 08:10).',
+  },
+  {
+    id: 'comm-academia-ter',
+    title: 'Academia & Treino (Terça)',
+    category: 'academia',
+    daysOfWeek: [2], // Terça-feira
+    startTime: '07:10',
+    endTime: '08:10',
+    location: 'Academia',
+    notes: 'Treino matinal (07:10 às 08:10).',
+  },
+  {
+    id: 'comm-academia-sab',
+    title: 'Academia & Treino de Sábado',
+    category: 'academia',
+    daysOfWeek: [6], // Sábado
+    startTime: '09:20',
+    endTime: '10:30',
+    location: 'Academia',
+    notes: 'Treino de sábado pela manhã (09:20 às 10:30).',
+  },
+
+  // --- ESTÁGIO INDIVIDUAL (Segunda a Sexta 11:00-17:00) ---
+  {
+    id: 'comm-estagio-seg',
+    title: 'Estágio Profissional (Segunda)',
+    category: 'estagio',
+    daysOfWeek: [1],
+    startTime: '11:00',
+    endTime: '17:00',
+    location: 'Empresa / Estágio',
+    notes: 'Estágio de 6h (11h às 17h).',
+  },
+  {
+    id: 'comm-estagio-ter',
+    title: 'Estágio Profissional (Terça)',
+    category: 'estagio',
+    daysOfWeek: [2],
+    startTime: '11:00',
+    endTime: '17:00',
+    location: 'Empresa / Estágio',
+    notes: 'Estágio de 6h (11h às 17h).',
+  },
+  {
+    id: 'comm-estagio-qua',
+    title: 'Estágio Profissional (Quarta)',
+    category: 'estagio',
+    daysOfWeek: [3],
+    startTime: '11:00',
+    endTime: '17:00',
+    location: 'Empresa / Estágio',
+    notes: 'Estágio de 6h (11h às 17h).',
+  },
+  {
+    id: 'comm-estagio-qui',
+    title: 'Estágio Profissional (Quinta)',
+    category: 'estagio',
+    daysOfWeek: [4],
+    startTime: '11:00',
+    endTime: '17:00',
+    location: 'Empresa / Estágio',
+    notes: 'Estágio de 6h (11h às 17h).',
+  },
+  {
+    id: 'comm-estagio-sex',
+    title: 'Estágio Profissional (Sexta)',
+    category: 'estagio',
+    daysOfWeek: [5],
+    startTime: '11:00',
+    endTime: '17:00',
+    location: 'Empresa / Estágio',
+    notes: 'Estágio de 6h (11h às 17h).',
+  },
+
+  // --- CONDUÇÃO / ÔNIBUS IDA INDIVIDUAL (Segunda a Quinta) ---
+  {
+    id: 'comm-onibus-ida-seg',
+    title: 'Ônibus Ida (Segunda)',
+    category: 'transporte',
+    daysOfWeek: [1], // Segunda-feira
+    startTime: '18:15',
+    endTime: '18:55',
+    location: 'Linha de Ônibus',
+    notes: 'Condução de ida para a faculdade. Leitura de livro.',
+  },
+  {
+    id: 'comm-onibus-ida-ter',
+    title: 'Ônibus Ida (Terça)',
+    category: 'transporte',
+    daysOfWeek: [2], // Terça-feira
+    startTime: '18:15',
+    endTime: '18:55',
+    location: 'Linha de Ônibus',
+    notes: 'Condução de ida para a faculdade. Leitura de livro.',
+  },
+  {
+    id: 'comm-onibus-ida-qua',
+    title: 'Ônibus Ida (Quarta)',
+    category: 'transporte',
+    daysOfWeek: [3], // Quarta-feira
+    startTime: '18:15',
+    endTime: '18:55',
+    location: 'Linha de Ônibus',
+    notes: 'Condução de ida para a faculdade. Leitura de livro.',
+  },
+  {
+    id: 'comm-onibus-ida-qui',
+    title: 'Ônibus Ida (Quinta)',
+    category: 'transporte',
+    daysOfWeek: [4], // Quinta-feira
+    startTime: '18:15',
+    endTime: '18:55',
+    location: 'Linha de Ônibus',
+    notes: 'Condução de ida para a faculdade. Leitura de livro.',
+  },
+
+  // --- CONDUÇÃO / ÔNIBUS VOLTA INDIVIDUAL (Segunda a Quinta) ---
+  {
+    id: 'comm-onibus-volta-seg',
+    title: 'Ônibus Retorno (Segunda)',
+    category: 'transporte',
+    daysOfWeek: [1], // Segunda-feira
+    startTime: '21:30',
+    endTime: '22:15',
+    location: 'Linha de Ônibus',
+    notes: 'Retorno após aula de Redes. Podcasts em inglês.',
+  },
+  {
+    id: 'comm-onibus-volta-ter',
+    title: 'Ônibus Retorno (Terça - Saída 20:40)',
+    category: 'transporte',
+    daysOfWeek: [2], // Terça-feira
+    startTime: '20:45',
+    endTime: '21:30',
+    location: 'Linha de Ônibus',
+    notes: 'Saída antecipada da aula de Distribuídos às 20:40.',
+  },
+  {
+    id: 'comm-onibus-volta-qua',
+    title: 'Ônibus Retorno (Quarta)',
+    category: 'transporte',
+    daysOfWeek: [3], // Quarta-feira
+    startTime: '21:30',
+    endTime: '22:15',
+    location: 'Linha de Ônibus',
+    notes: 'Retorno após aula de Lógica. Podcasts em inglês.',
+  },
+  {
+    id: 'comm-onibus-volta-qui',
+    title: 'Ônibus Retorno (Quinta)',
+    category: 'transporte',
+    daysOfWeek: [4], // Quinta-feira
+    startTime: '21:30',
+    endTime: '22:15',
+    location: 'Linha de Ônibus',
+    notes: 'Retorno após aula de Arquitetura.',
+  },
+
+  // --- AULAS DA FACULDADE (Segunda a Quinta) ---
+  {
+    id: 'comm-facul-seg',
+    title: 'Faculdade: Redes de Computadores',
+    category: 'faculdade',
+    subjectName: 'Redes de Computadores',
+    daysOfWeek: [1], // Segunda-feira
+    startTime: '19:00',
+    endTime: '21:30',
+    location: 'Campus Universitário',
+    notes: 'Aula semanal de Redes de Computadores (TCP/IP, OSI, roteamento e segurança).',
+  },
+  {
+    id: 'comm-facul-ter',
+    title: 'Faculdade: Sistemas Distribuídos',
+    category: 'faculdade',
+    subjectName: 'Sistemas Distribuídos',
+    daysOfWeek: [2], // Terça-feira
+    startTime: '19:00',
+    endTime: '20:40',
+    location: 'Campus Universitário',
+    notes: 'Aula de Sistemas Distribuídos (termina às 20:40 - saída antecipada!).',
+  },
+  {
+    id: 'comm-facul-qua',
+    title: 'Faculdade: Lógica e Matemática Computacional',
+    category: 'faculdade',
+    subjectName: 'Lógica e Matemática Computacional',
+    daysOfWeek: [3], // Quarta-feira
+    startTime: '19:00',
+    endTime: '21:30',
+    location: 'Campus Universitário',
+    notes: 'Aula semanal de Lógica e Matemática Computacional (predicados, provas, grafos).',
+  },
+  {
+    id: 'comm-facul-qui',
+    title: 'Faculdade: Arquitetura e Organização de Computadores',
+    category: 'faculdade',
+    subjectName: 'Arquitetura e Organização de Computadores',
+    daysOfWeek: [4], // Quinta-feira
+    startTime: '19:00',
+    endTime: '21:30',
+    location: 'Campus Universitário',
+    notes: 'Aula de Arquitetura e Org. de Computadores (CPU, circuitos, memória e ISA).',
+  },
+
+  // --- SEXTA-FEIRA (OBS do Usuário: Compromisso "30 Semanas" e Janelas Livres) ---
+  {
+    id: 'comm-sex-janela-manha',
+    title: 'Janela Livre Matinal de Sexta',
+    category: 'rotina',
+    daysOfWeek: [5], // Sexta-feira
+    startTime: '07:30',
+    endTime: '09:40',
+    notes: 'Tempo livre após o café até preparar o almoço e se arrumar para o estágio (11h). Ideal para estudos leves.',
+  },
+  {
+    id: 'comm-sex-janela-tarde',
+    title: 'Janela Livre Tarde de Sexta',
+    category: 'rotina',
+    daysOfWeek: [5], // Sexta-feira
+    startTime: '17:20',
+    endTime: '20:00',
+    notes: 'Chegada do estágio em casa até a saída para o "30 Semanas". Ótimo para descanso, lanche e revisão leve.',
+  },
+  {
+    id: 'comm-sex-30-semanas',
+    title: 'Compromisso: 30 Semanas',
+    category: 'rotina',
+    daysOfWeek: [5], // Sexta-feira
+    startTime: '20:00',
+    endTime: '22:00',
+    location: 'Compromisso Noturno',
+    notes: 'Compromisso fixo das 20:00 às 22:00 nas próximas duas semanas.',
+  },
+
+  // --- SÁBADO (OBS do Usuário: Pós-treino, Pós-almoço e "GDC") ---
+  {
+    id: 'comm-sab-estudo-manha',
+    title: 'Janela Livre Pós-Treino de Sábado',
+    category: 'estudos',
+    daysOfWeek: [6], // Sábado
+    startTime: '10:30',
+    endTime: '12:30',
+    notes: 'Janela de 2h após o treino da academia e antes do almoço para avançar em Python ou projetos práticos.',
+  },
+  {
+    id: 'comm-sab-estudo-almoco',
+    title: 'Janela Rápida Pós-Almoço',
+    category: 'estudos',
+    daysOfWeek: [6], // Sábado
+    startTime: '13:30',
+    endTime: '14:45',
+    notes: 'Intervalo tranquilo após o almoço para leitura rápida ou revisão antes do compromisso da igreja.',
+  },
+  {
+    id: 'comm-sab-gdc',
+    title: 'Compromisso: GDC (Amigos da Igreja)',
+    category: 'rotina',
+    daysOfWeek: [6], // Sábado
+    startTime: '15:00',
+    endTime: '17:00',
+    location: 'Igreja / Amigos',
+    notes: 'Encontro com amigos da igreja das 15h às 17h.',
+  },
+];
+
+export const INITIAL_CALENDAR_EVENTS: CalendarEvent[] = [
+  {
+    id: 'evt-30-sem-1',
+    title: 'Compromisso 30 Semanas',
+    date: '2026-11-06',
+    startTime: '20:00',
+    endTime: '22:00',
+    category: 'compromisso',
+    priority: 'alta',
+    notes: 'Compromisso fixo das 20h às 22h nas próximas semanas.',
+    location: 'Encontro Noturno',
+  },
+  {
+    id: 'evt-gdc-1',
+    title: 'GDC com Amigos da Igreja',
+    date: '2026-11-07',
+    startTime: '15:00',
+    endTime: '17:00',
+    category: 'igreja',
+    priority: 'alta',
+    notes: 'Compromisso presencial com amigos da igreja (GDC).',
+    location: 'Igreja',
+  },
+  {
+    id: 'evt-30-sem-2',
+    title: 'Compromisso 30 Semanas',
+    date: '2026-11-13',
+    startTime: '20:00',
+    endTime: '22:00',
+    category: 'compromisso',
+    priority: 'alta',
+    notes: 'Segunda semana do compromisso 30 Semanas.',
+    location: 'Encontro Noturno',
+  },
+  {
+    id: 'evt-gdc-2',
+    title: 'GDC com Amigos da Igreja',
+    date: '2026-11-14',
+    startTime: '15:00',
+    endTime: '17:00',
+    category: 'igreja',
+    priority: 'alta',
+    notes: 'Encontro semanal GDC.',
+    location: 'Igreja',
+  },
+  {
+    id: 'evt-distribuidos-prova',
+    title: 'Avaliação de Sistemas Distribuídos',
+    date: '2026-11-17',
+    startTime: '19:00',
+    endTime: '20:40',
+    category: 'prova',
+    priority: 'alta',
+    notes: 'Revisar conceitos de RPC, consenso, replicação e tolerância a falhas.',
+  },
+  {
+    id: 'evt-redes-seminario',
+    title: 'Entrega de Trabalho: Redes de Computadores',
+    date: '2026-11-23',
+    startTime: '19:00',
+    endTime: '21:30',
+    category: 'faculdade',
+    priority: 'alta',
+    notes: 'Topologia de redes e análise de pacotes com Wireshark.',
+  },
+];
+

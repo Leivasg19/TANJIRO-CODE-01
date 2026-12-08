@@ -1,0 +1,6 @@
+{
+  "name": "Tanjiro — Assistente de Rotina, Estudos & Finanças",
+  "description": "Assistente pessoal de rotina diária, faculdade, especialização em dados/IA e finanças do Leivas com Tanjiro IA.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

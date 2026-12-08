@@ -1,0 +1,539 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Variáveis Dinâmicas de Personalização (Fontes, Degradê Azul e Escala) */
+    --app-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --app-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --app-root-size: 16px;
+    --astral-grad-start: #24476C;
+    --astral-grad-end: #3E6FA2;
+    --astral-grad-angle: 135deg;
+    --astral-gradient: linear-gradient(var(--astral-grad-angle), var(--astral-grad-start) 0%, var(--astral-grad-end) 100%);
+
+    /* Paleta Original - Modo Claro Conforto (Creme & Laranja) */
+    --bg-main: #FFF8F2;
+    --bg-secondary: #FFE7D0;
+    --card-surface: #FFFFFF;
+    --card-surface-hover: #FFF3E8;
+    --border-color: #F0D5C0;
+    --border-subtle: #FBE5D5;
+    --text-primary: #1B1B1B;
+    --text-secondary: #5A524C;
+    --text-muted: #8E8277;
+    --accent-primary: #FC6E20;
+    --accent-hover: #E45B10;
+    --accent-dim: rgba(252, 110, 32, 0.12);
+    --badge-bg: #FFE7D0;
+    --badge-text: #FC6E20;
+  }
+
+  .theme-dark {
+    /* Paleta Original - Modo Noturno (Grafite & Laranja) */
+    --bg-main: #1B1B1B;
+    --bg-secondary: #262626;
+    --card-surface: #323232;
+    --card-surface-hover: #3D3D3D;
+    --border-color: #4A4A4A;
+    --border-subtle: #383838;
+    --text-primary: #FFFFFF;
+    --text-secondary: #E0D3C7;
+    --text-muted: #A3968A;
+    --accent-primary: #FC6E20;
+    --accent-hover: #FF8542;
+    --accent-dim: rgba(252, 110, 32, 0.18);
+    --badge-bg: rgba(252, 110, 32, 0.18);
+    --badge-text: #FC6E20;
+  }
+
+  .theme-astral {
+    /* Paleta Minimalista Astral:
+       Eclipse Black #1B1B1B | Moonlight Gray #A8A9AD | Astral Blue #24476C | Midnight Navy #0A122A | Stardust White #E6E8E6 */
+    --bg-main: #0A122A;
+    --bg-secondary: #111B38;
+    --card-surface: #1B1B1B;
+    --card-surface-hover: #24272F;
+    --border-color: rgba(168, 169, 173, 0.2);
+    --border-subtle: rgba(168, 169, 173, 0.1);
+    --text-primary: #E6E8E6;
+    --text-secondary: #A8A9AD;
+    --text-muted: rgba(168, 169, 173, 0.68);
+    --accent-primary: var(--astral-grad-start);
+    --accent-hover: var(--astral-grad-end);
+    --accent-dim: rgba(36, 71, 108, 0.28);
+    --badge-bg: rgba(36, 71, 108, 0.32);
+    --badge-text: #E6E8E6;
+  }
+
+  html {
+    font-size: var(--app-root-size);
+  }
+
+  body,
+  .font-sans {
+    font-family: var(--app-font-sans) !important;
+  }
+
+  .font-mono,
+  code,
+  pre {
+    font-family: var(--app-font-mono) !important;
+  }
+
+  body {
+    min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+}
+
+/* Tanjiro's iconic Haori Green & Black Checkered Pattern (Ichimatsu Pattern) */
+.tanjiro-haori-pattern {
+  background-color: #00b875 !important;
+  background-image: 
+    linear-gradient(45deg, #111827 25%, transparent 25%), 
+    linear-gradient(-45deg, #111827 25%, transparent 25%), 
+    linear-gradient(45deg, transparent 75%, #111827 75%), 
+    linear-gradient(-45deg, transparent 75%, #111827 75%) !important;
+  background-size: 14px 14px !important;
+  background-position: 0 0, 0 7px, 7px -7px, -7px 0px !important;
+}
+
+.tanjiro-haori-subtle {
+  background-color: #059669;
+  background-image: 
+    linear-gradient(45deg, #1B1B1B 25%, transparent 25%), 
+    linear-gradient(-45deg, #1B1B1B 25%, transparent 25%), 
+    linear-gradient(45deg, transparent 75%, #1B1B1B 75%), 
+    linear-gradient(-45deg, transparent 75%, #1B1B1B 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
+}
+
+/* -------------------------------------------------------------
+ * Dynamic Palette Override for .theme-yellow (Noguchi Design)
+ * Maps orange tokens to vibrant golden yellow (#ffcd00) and
+ * dark surfaces to deep navy (#192230) & graphite (#2c2f38, #3d474e)
+ * ------------------------------------------------------------- */
+.theme-yellow {
+  background-color: #192230 !important;
+  color: #FFFFFF !important;
+}
+
+/* Text overrides */
+.theme-yellow .text-\[\#FC6E20\] {
+  color: #ffcd00 !important;
+}
+
+.theme-yellow .text-\[\#FFE7D0\] {
+  color: #ffcd00 !important;
+}
+
+.theme-yellow .text-\[\#E0D3C7\] {
+  color: #D4DAE0 !important;
+}
+
+.theme-yellow .text-\[\#A3968A\] {
+  color: #8E9BA8 !important;
+}
+
+/* Accent Backgrounds */
+.theme-yellow .bg-\[\#FC6E20\] {
+  background-color: #ffcd00 !important;
+  color: #192230 !important;
+}
+
+.theme-yellow .hover\:bg-\[\#E45B10\]:hover {
+  background-color: #e6b800 !important;
+  color: #192230 !important;
+}
+
+.theme-yellow .bg-\[\#FC6E20\]\/20,
+.theme-yellow .bg-\[\#FC6E20\]\/15,
+.theme-yellow .bg-\[\#FC6E20\]\/10 {
+  background-color: rgba(255, 205, 0, 0.16) !important;
+  color: #ffcd00 !important;
+}
+
+.theme-yellow .bg-\[\#FFE7D0\] {
+  background-color: rgba(255, 205, 0, 0.18) !important;
+  color: #ffcd00 !important;
+}
+
+/* Borders */
+.theme-yellow .border-\[\#FC6E20\],
+.theme-yellow .border-\[\#FC6E20\]\/40,
+.theme-yellow .border-\[\#FC6E20\]\/30 {
+  border-color: #ffcd00 !important;
+}
+
+.theme-yellow .border-\[\#4A4A4A\] {
+  border-color: #3d474e !important;
+}
+
+.theme-yellow .border-\[\#F0D5C0\] {
+  border-color: #3d474e !important;
+}
+
+/* Surfaces & Containers */
+.theme-yellow .bg-\[\#1B1B1B\],
+.theme-yellow .bg-\[\#1B1B1B\]\/95 {
+  background-color: #192230 !important;
+}
+
+.theme-yellow .bg-\[\#262626\] {
+  background-color: #212836 !important;
+}
+
+.theme-yellow .bg-\[\#323232\],
+.theme-yellow .bg-\[\#323232\]\/50 {
+  background-color: #2c2f38 !important;
+}
+
+.theme-yellow .hover\:bg-\[\#3D3D3D\]:hover {
+  background-color: #353b47 !important;
+}
+
+/* -------------------------------------------------------------
+ * Minimalist Astral Palette Override (.theme-astral)
+ * 60% Midnight Navy (#0A122A) canvas
+ * 30% Eclipse Black (#1B1B1B) cards & hairline Moonlight Gray borders
+ * 10% Astral Blue (#24476C) primary CTAs & active states
+ * Typography: Stardust White (#E6E8E6) & Moonlight Gray (#A8A9AD)
+ * ------------------------------------------------------------- */
+.theme-astral {
+  background-color: #0A122A !important;
+  color: #E6E8E6 !important;
+  letter-spacing: 0.005em;
+}
+
+/* Minimalist Canvas & Recessed Wells -> Midnight Navy (#0A122A) */
+.theme-astral .bg-\[\#1B1B1B\],
+.theme-astral .bg-\[\#1B1B1B\]\/40,
+.theme-astral .bg-\[\#1B1B1B\]\/60,
+.theme-astral .bg-\[\#1B1B1B\]\/70,
+.theme-astral .bg-\[\#192230\],
+.theme-astral .bg-\[\#051824\],
+.theme-astral .bg-\[\#051824\]\/60,
+.theme-astral .bg-\[\#28221D\] {
+  background-color: #0A122A !important;
+}
+
+/* Minimalist Header Surface -> Crisp Midnight Navy Translucent */
+.theme-astral header,
+.theme-astral .bg-\[\#1B1B1B\]\/95 {
+  background-color: rgba(10, 18, 42, 0.94) !important;
+  box-shadow: none !important;
+}
+
+/* Elevated Cards, Modals & Containers -> Eclipse Black (#1B1B1B) */
+.theme-astral .bg-\[\#323232\],
+.theme-astral .bg-\[\#323232\]\/50,
+.theme-astral .bg-\[\#262626\],
+.theme-astral .bg-\[\#242424\],
+.theme-astral .bg-\[\#222222\],
+.theme-astral .bg-\[\#2B2B2B\],
+.theme-astral .bg-\[\#2c2f38\],
+.theme-astral .bg-\[\#2c2f38\]\/60,
+.theme-astral .bg-\[\#162936\],
+.theme-astral .bg-\[\#1e293b\]\/50,
+.theme-astral .astral-surface {
+  background-color: #1B1B1B !important;
+}
+
+.theme-astral .astral-well {
+  background-color: #0A122A !important;
+}
+
+.theme-astral .hover\:bg-\[\#3D3D3D\]:hover,
+.theme-astral .hover\:bg-\[\#353b47\]:hover,
+.theme-astral .hover\:bg-\[\#2A2A2A\]:hover,
+.theme-astral .hover\:bg-\[\#262626\]:hover,
+.theme-astral .bg-\[\#2A2A2A\] {
+  background-color: #232732 !important;
+}
+
+/* Minimalist Hairline Borders -> Moonlight Gray & Astral Blue */
+.theme-astral .border-\[\#4A4A4A\],
+.theme-astral .border-\[\#4A4A4A\]\/30,
+.theme-astral .border-\[\#4A4A4A\]\/40,
+.theme-astral .border-\[\#4A4A4A\]\/50,
+.theme-astral .border-\[\#3d474e\],
+.theme-astral .border-\[\#3b5265\],
+.theme-astral .border-\[\#3b5265\]\/60,
+.theme-astral .border-\[\#3b5265\]\/70,
+.theme-astral .border-\[\#3b5265\]\/80,
+.theme-astral .border-\[\#F0D5C0\] {
+  border-color: rgba(168, 169, 173, 0.18) !important;
+}
+
+.theme-astral .border-\[\#FC6E20\],
+.theme-astral .border-\[\#FC6E20\]\/30,
+.theme-astral .border-\[\#FC6E20\]\/40,
+.theme-astral .border-\[\#FC6E20\]\/50,
+.theme-astral .border-\[\#FC6E20\]\/60,
+.theme-astral .border-\[\#27e9b5\],
+.theme-astral .border-\[\#27e9b5\]\/30,
+.theme-astral .border-\[\#ffcd00\],
+.theme-astral .border-\[\#ffcd00\]\/40,
+.theme-astral .border-\[\#ffcd00\]\/50,
+.theme-astral .border-\[\#ffcd00\]\/60 {
+  border-color: #24476C !important;
+}
+
+.theme-astral .focus\:border-\[\#FC6E20\]:focus,
+.theme-astral .focus\:border-\[\#27e9b5\]:focus {
+  border-color: #A8A9AD !important;
+}
+
+.theme-astral .ring-\[\#FC6E20\],
+.theme-astral .ring-\[\#FC6E20\]\/30 {
+  --tw-ring-color: rgba(36, 71, 108, 0.55) !important;
+}
+
+/* Primary & Secondary Typography -> Stardust White (#E6E8E6) & Moonlight Gray (#A8A9AD) */
+.theme-astral .text-white,
+.theme-astral .text-\[\#FFE7D0\],
+.theme-astral .text-\[\#f1f7f9\] {
+  color: #E6E8E6 !important;
+}
+
+.theme-astral .text-\[\#E0D3C7\],
+.theme-astral .text-\[\#cbd5e1\],
+.theme-astral .text-\[\#9fb3c4\],
+.theme-astral .text-\[\#A3968A\],
+.theme-astral .text-\[\#9fb3c4\]\/70,
+.theme-astral .text-\[\#A3968A\]\/40 {
+  color: #A8A9AD !important;
+}
+
+.theme-astral .placeholder-\[\#A3968A\]::placeholder,
+.theme-astral .placeholder-\[\#9fb3c4\]\/70::placeholder {
+  color: rgba(168, 169, 173, 0.6) !important;
+}
+
+/* Minimalist Accent Highlights on Dark Surfaces (legible Moonlight-Astral tint >= 8:1 contrast) */
+.theme-astral .text-\[\#FC6E20\],
+.theme-astral .text-\[\#27e9b5\],
+.theme-astral .text-\[\#ffcd00\],
+.theme-astral .hover\:text-\[\#FC6E20\]:hover {
+  color: #93B4D8 !important;
+}
+
+/* Primary Action Buttons & Active Fills -> Customizable Astral Blue Gradient + Stardust White (#E6E8E6) */
+.theme-astral .bg-\[\#FC6E20\],
+.theme-astral .bg-\[\#ffcd00\],
+.theme-astral .bg-\[\#27e9b5\],
+.theme-astral .bg-\[\#0d9488\],
+.theme-astral .bg-\[\#24476C\],
+.theme-astral .astral-accent-gradient {
+  background: var(--astral-gradient) !important;
+  color: #E6E8E6 !important;
+  border-color: rgba(168, 169, 173, 0.24) !important;
+}
+
+.theme-astral .bg-\[\#FC6E20\] .text-white,
+.theme-astral .bg-\[\#24476C\] .text-white,
+.theme-astral .astral-accent-gradient .text-white {
+  color: #E6E8E6 !important;
+}
+
+.theme-astral .hover\:bg-\[\#E45B10\]:hover,
+.theme-astral .hover\:bg-\[\#e6b800\]:hover,
+.theme-astral .hover\:bg-\[\#20cf9f\]:hover,
+.theme-astral .hover\:bg-\[\#0f766e\]:hover,
+.theme-astral .hover\:bg-\[\#2E5885\]:hover {
+  filter: brightness(1.12);
+  color: #E6E8E6 !important;
+}
+
+/* Soft Translucent Badges & Active States -> Astral Blue Gradient Tint */
+.theme-astral .bg-\[\#FC6E20\]\/10,
+.theme-astral .bg-\[\#FC6E20\]\/15,
+.theme-astral .bg-\[\#FC6E20\]\/20,
+.theme-astral .bg-\[\#FC6E20\]\/25,
+.theme-astral .bg-\[\#FC6E20\]\/30,
+.theme-astral .bg-\[\#ffcd00\]\/15,
+.theme-astral .bg-\[\#ffcd00\]\/20,
+.theme-astral .bg-\[\#ffcd00\]\/25,
+.theme-astral .bg-\[\#27e9b5\]\/20,
+.theme-astral .bg-\[\#0d9488\]\/15,
+.theme-astral .bg-\[\#FFE7D0\],
+.theme-astral .bg-\[\#FFE7D0\]\/60 {
+  background: linear-gradient(
+    var(--astral-grad-angle),
+    color-mix(in srgb, var(--astral-grad-start) 34%, transparent),
+    color-mix(in srgb, var(--astral-grad-end) 28%, transparent)
+  ) !important;
+  color: #E6E8E6 !important;
+}
+
+/* Minimalist Elevation Restraint */
+.theme-astral .shadow-md,
+.theme-astral .shadow-lg,
+.theme-astral .shadow-xl {
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Minimalist Numeric Precision */
+.theme-astral .font-mono,
+.theme-astral .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------
+ * Motion & Animation Modes (Compositor-Friendly & Reduced-Motion Safe)
+ * ------------------------------------------------------------- */
+@keyframes astralGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes astralPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes astralAmbientDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.48;
+  }
+  50% {
+    transform: translate3d(2%, -1.5%, 0) scale(1.06);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.48;
+  }
+}
+
+/* Ambient Astral Glow layer behind canvas */
+.astral-ambient-layer {
+  pointer-events: none;
+  background:
+    radial-gradient(62% 48% at 18% 8%, color-mix(in srgb, var(--astral-grad-end) 24%, transparent), transparent 72%),
+    radial-gradient(48% 42% at 86% 85%, color-mix(in srgb, var(--astral-grad-start) 22%, transparent), transparent 70%);
+}
+
+html.motion-none *,
+html.motion-none *::before,
+html.motion-none *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+html.motion-subtle main > * {
+  animation: astralPanelEnter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.motion-subtle button,
+html.motion-subtle .rounded-2xl,
+html.motion-subtle .rounded-3xl {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 170ms;
+}
+
+html.motion-fluid main > * {
+  animation: astralPanelEnter 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.motion-fluid .astral-ambient-layer {
+  animation: astralAmbientDrift 16s ease-in-out infinite;
+}
+
+html.motion-fluid.theme-astral .bg-\[\#FC6E20\],
+html.motion-fluid.theme-astral .bg-\[\#24476C\],
+html.motion-fluid.theme-astral .astral-accent-gradient {
+  background-size: 180% 180% !important;
+  animation: astralGradientFlow 7s ease infinite;
+}
+
+html.motion-fluid button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease, background-color 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astral-ambient-layer,
+  main > *,
+  .astral-accent-gradient {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom scrollbars */
+.theme-dark ::-webkit-scrollbar,
+.theme-yellow ::-webkit-scrollbar,
+.theme-astral ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.theme-dark ::-webkit-scrollbar-track,
+.theme-yellow ::-webkit-scrollbar-track {
+  background: #192230;
+}
+
+.theme-astral ::-webkit-scrollbar-track {
+  background: #0A122A;
+}
+
+.theme-dark ::-webkit-scrollbar-thumb {
+  background: #4A4A4A;
+  border-radius: 9999px;
+}
+
+.theme-yellow ::-webkit-scrollbar-thumb {
+  background: #3d474e;
+  border-radius: 9999px;
+}
+
+.theme-astral ::-webkit-scrollbar-thumb {
+  background: #24476C;
+  border-radius: 9999px;
+}
+
+.theme-dark ::-webkit-scrollbar-thumb:hover {
+  background: #FC6E20;
+}
+
+.theme-yellow ::-webkit-scrollbar-thumb:hover {
+  background: #ffcd00;
+}
+
+.theme-astral ::-webkit-scrollbar-thumb:hover {
+  background: #A8A9AD;
+}
+
+.theme-light ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.theme-light ::-webkit-scrollbar-track {
+  background: #FFF8F2;
+}
+
+.theme-light ::-webkit-scrollbar-thumb {
+  background: #F0D5C0;
+  border-radius: 9999px;
+}
+
+.theme-light ::-webkit-scrollbar-thumb:hover {
+  background: #FC6E20;
+}
